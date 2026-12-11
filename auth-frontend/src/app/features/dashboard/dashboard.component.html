@@ -1,139 +1,21 @@
-@if (currentRoute() === '/auth/login') {
-  <!-- Login View (/auth/login) -->
-  <main class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 login-gradient">
-    <section
-      aria-label="Sign in"
-      class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E2E8F0] p-7 sm:p-9"
-    >
-      <div class="mb-7">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-          Welcome Back
-        </h1>
-        <p class="mt-1.5 text-sm text-slate-500">
-          Sign in to your account
-        </p>
-      </div>
-
-      @if (authNotice()) {
-        <div class="mb-5 rounded-lg bg-fuchsia-50 border border-fuchsia-200 px-3.5 py-2.5 text-xs sm:text-sm text-fuchsia-900 flex items-center justify-between gap-2">
-          <span>{{ authNotice() }}</span>
-          <button
-            type="button"
-            (click)="authNotice.set(null)"
-            class="text-fuchsia-600 font-medium cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      }
-
-      <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" class="space-y-5" novalidate>
-        <!-- Email Field -->
-        <div>
-          <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1.5">
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            formControlName="email"
-            placeholder="you@example.com"
-            autocomplete="email"
-            (blur)="emailTouched.set(true)"
-            [class]="'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 transition ' + (showEmailError() ? 'border-red-600' : 'border-[#CBD5E1]')"
-          />
-          @if (showEmailError()) {
-            <p class="mt-1.5 text-xs font-medium text-red-700">
-              @if (loginForm.controls.email.hasError('required')) {
-                Email is required
-              } @else {
-                Please enter a valid email
-              }
-            </p>
-          }
-        </div>
-
-        <!-- Password Field -->
-        <div>
-          <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">
-            Password
-          </label>
-          <input
-            id="login-password"
-            type="password"
-            formControlName="password"
-            placeholder="••••••••"
-            autocomplete="current-password"
-            (blur)="passwordTouched.set(true)"
-            [class]="'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 transition ' + (showPasswordError() ? 'border-red-600' : 'border-[#CBD5E1]')"
-          />
-          @if (showPasswordError()) {
-            <p class="mt-1.5 text-xs font-medium text-red-700">
-              @if (loginForm.controls.password.hasError('required')) {
-                Password is required
-              } @else {
-                Password must be at least 8 characters
-              }
-            </p>
-          }
-
-          <div class="mt-2 flex justify-end">
-            <button
-              type="button"
-              (click)="onForgotPassword()"
-              class="text-xs sm:text-sm font-medium text-[#881337] transition cursor-pointer"
-            >
-              Forgot password?
-            </button>
-          </div>
-        </div>
-
-        <!-- Sign In Button -->
-        <button
-          type="submit"
-          [disabled]="isSigningIn()"
-          class="w-full rounded-lg brand-crimson-violet text-white font-semibold text-sm py-2.5 px-4 shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
-        >
-          @if (isSigningIn()) {
-            <span class="inline-block h-4 w-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
-            <span>Signing in...</span>
-          } @else {
-            <span>Sign In</span>
-          }
-        </button>
-      </form>
-
-      <p class="mt-6 text-center text-xs sm:text-sm text-slate-500">
-        Don't have an account?
+<div class="dashboard min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+  <!-- Top Header Bar -->
+  <header class="dashboard-header sticky top-0 z-20 bg-white border-b border-[#E2E8F0]">
+    <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <button
           type="button"
-          (click)="onSignUpClick()"
-          class="font-semibold text-[#881337] ml-1 transition cursor-pointer"
+          (click)="setTab('/dashboard')"
+          class="text-base sm:text-lg font-bold tracking-tight text-[#0F172A] transition truncate cursor-pointer"
         >
-          Sign up
+          Angular 21 Auth Portal
         </button>
-      </p>
-    </section>
-  </main>
-} @else {
-  <!-- Authenticated App Shell -->
-  <div class="dashboard min-h-screen w-full bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-    <!-- Top Header Bar -->
-    <header class="dashboard-header sticky top-0 z-20 bg-white border-b border-[#E2E8F0]">
-      <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            (click)="navigateTo('/dashboard')"
-            class="text-base sm:text-lg font-bold tracking-tight text-[#0F172A] transition truncate cursor-pointer"
-          >
-            Angular 21 Auth Portal
-          </button>
-        </div>
+      </div>
 
+      @if (currentUser(); as user) {
         <div class="user-info flex items-center gap-2.5 sm:gap-3 shrink-0">
           <span class="hidden sm:inline-flex items-center rounded-full bg-[#FDF2F8] border border-[#E9D5FF] px-3 py-1 text-xs font-semibold text-[#6B21A8]">
-            {{ sessionUser().username }} - {{ sessionUser().role }}
+            {{ user.username }} - {{ user.role }}
           </span>
           <button
             type="button"
@@ -143,655 +25,657 @@
             Logout
           </button>
         </div>
-      </div>
-    </header>
+      }
+    </div>
+  </header>
 
-    <!-- Body Layout: Left Sidebar + Main Route Container -->
-    <div class="flex-1 w-full flex flex-col md:flex-row">
-      <!-- Left Navigation Sidebar -->
-      <aside
-        aria-label="Primary navigation"
-        class="w-full md:w-60 lg:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-[#E2E8F0] p-3 sm:p-4"
-      >
-        <nav class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible">
-          <button
-            type="button"
-            (click)="navigateTo('/dashboard')"
-            [class]="'w-full md:justify-start justify-center px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 whitespace-nowrap transition cursor-pointer ' + (currentRoute() === '/dashboard' ? 'bg-[#FDF2F8] text-[#6B21A8] border border-[#E9D5FF] font-semibold' : 'text-[#475569]')"
-          >
-            <span>Dashboard</span>
-          </button>
-          <button
-            type="button"
-            (click)="navigateTo('/tasks')"
-            [class]="'w-full md:justify-start justify-center px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 whitespace-nowrap transition cursor-pointer ' + (currentRoute() === '/tasks' ? 'bg-[#FDF2F8] text-[#6B21A8] border border-[#E9D5FF] font-semibold' : 'text-[#475569]')"
-          >
-            <span>Tasks</span>
-          </button>
-          <button
-            type="button"
-            (click)="navigateTo('/users')"
-            [class]="'w-full md:justify-start justify-center px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 whitespace-nowrap transition cursor-pointer ' + (currentRoute() === '/users' ? 'bg-[#FDF2F8] text-[#6B21A8] border border-[#E9D5FF] font-semibold' : 'text-[#475569]')"
-          >
-            <span>User Management</span>
-          </button>
-        </nav>
-      </aside>
+  <!-- Body Layout: Left Sidebar + Main Route Container -->
+  <div class="flex-1 w-full flex flex-col md:flex-row">
+    <!-- Left Navigation Sidebar -->
+    <aside
+      aria-label="Primary navigation"
+      class="w-full md:w-60 lg:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-[#E2E8F0] p-3 sm:p-4"
+    >
+      <nav class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible">
+        <button
+          type="button"
+          (click)="setTab('/dashboard')"
+          [class]="'w-full md:justify-start justify-center px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 whitespace-nowrap transition cursor-pointer ' + (activeTab() === '/dashboard' ? 'bg-[#FDF2F8] text-[#6B21A8] border border-[#E9D5FF] font-semibold' : 'text-[#475569]')"
+        >
+          <span>Dashboard</span>
+        </button>
+        <button
+          type="button"
+          (click)="setTab('/tasks')"
+          [class]="'w-full md:justify-start justify-center px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 whitespace-nowrap transition cursor-pointer ' + (activeTab() === '/tasks' ? 'bg-[#FDF2F8] text-[#6B21A8] border border-[#E9D5FF] font-semibold' : 'text-[#475569]')"
+        >
+          <span>Tasks</span>
+        </button>
+        <button
+          type="button"
+          (click)="setTab('/users')"
+          [class]="'w-full md:justify-start justify-center px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 whitespace-nowrap transition cursor-pointer ' + (activeTab() === '/users' ? 'bg-[#FDF2F8] text-[#6B21A8] border border-[#E9D5FF] font-semibold' : 'text-[#475569]')"
+        >
+          <span>User Management</span>
+        </button>
+      </nav>
+    </aside>
 
-      <!-- Main Route Container -->
-      <main class="dashboard-content flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        @switch (currentRoute()) {
-          @case ('/tasks') {
-            <div>
-              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
-                Task Management
-              </h1>
+    <!-- Main Content Area -->
+    <main class="dashboard-content flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      @switch (activeTab()) {
+        @case ('/tasks') {
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
+              Task Management
+            </h1>
+          </div>
+
+          <section class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7 space-y-5">
+            <!-- Header Row with Counts & Action Buttons -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
+                  All Tasks
+                </h2>
+                <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
+                  {{ taskCounts().total }} total · {{ taskCounts().pending }} Pending · {{ taskCounts().done }} Done · {{ taskCounts().disabled }} Disabled
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  (click)="toggleCreateTaskForm()"
+                  class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-3.5 py-2 shadow-xs transition cursor-pointer"
+                >
+                  New Task
+                </button>
+                <button
+                  type="button"
+                  (click)="generateAiSummary()"
+                  class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3.5 py-2 transition cursor-pointer"
+                >
+                  Summarize with AI
+                </button>
+                <button
+                  type="button"
+                  (click)="refreshTasks()"
+                  [disabled]="isRefreshingTasks()"
+                  class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3.5 py-2 inline-flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  @if (isRefreshingTasks()) {
+                    <span class="inline-block h-3-5 w-3-5 rounded-full border-2 border-[#94A3B8] border-t-[#7E22CE] animate-spin"></span>
+                    <span>Refreshing...</span>
+                  } @else {
+                    <span>Refresh</span>
+                  }
+                </button>
+              </div>
             </div>
 
-            <section class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7 space-y-5">
-              <!-- Header Row with Counts & Action Buttons -->
-              <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                  <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
-                    All Tasks
-                  </h2>
-                  <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-                    {{ taskCounts().total }} total · {{ taskCounts().pending }} Pending · {{ taskCounts().done }} Done · {{ taskCounts().disabled }} Disabled
-                  </p>
+            <!-- AI Summary Panel -->
+            @if (aiSummaryText()) {
+              <div class="rounded-xl bg-[#FDF2F8] border border-[#E9D5FF] p-4 text-xs sm:text-sm text-[#0F172A] flex items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <p class="font-semibold text-[#6B21A8]">AI Task Summary</p>
+                  <p class="leading-relaxed text-[#475569]">{{ aiSummaryText() }}</p>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    (click)="toggleCreateTaskForm()"
-                    class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-3.5 py-2 shadow-xs transition cursor-pointer"
-                  >
-                    New Task
-                  </button>
-                  <button
-                    type="button"
-                    (click)="generateAiSummary()"
-                    class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3.5 py-2 transition cursor-pointer"
-                  >
-                    Summarize with AI
-                  </button>
-                  <button
-                    type="button"
-                    (click)="refreshTasks()"
-                    [disabled]="isRefreshingTasks()"
-                    class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3.5 py-2 inline-flex items-center gap-1.5 transition cursor-pointer"
-                  >
-                    @if (isRefreshingTasks()) {
-                      <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-[#94A3B8] border-t-[#7E22CE] animate-spin"></span>
-                      <span>Refreshing...</span>
-                    } @else {
-                      <span>Refresh</span>
-                    }
-                  </button>
-                </div>
-              </div>
-
-              <!-- AI Summary Panel -->
-              @if (aiSummaryText()) {
-                <div class="rounded-xl bg-[#FDF2F8] border border-[#E9D5FF] p-4 text-xs sm:text-sm text-[#0F172A] flex items-start justify-between gap-3">
-                  <div class="space-y-1">
-                    <p class="font-semibold text-[#6B21A8]">AI Task Summary</p>
-                    <p class="leading-relaxed text-[#475569]">{{ aiSummaryText() }}</p>
-                  </div>
-                  <button
-                    type="button"
-                    (click)="aiSummaryText.set(null)"
-                    class="text-xs font-semibold text-[#6B21A8] shrink-0 cursor-pointer"
-                  >
-                    Hide
-                  </button>
-                </div>
-              }
-
-              <!-- Create New Task Expandable Form -->
-              @if (showCreateTaskForm()) {
-                <form
-                  [formGroup]="taskForm"
-                  (ngSubmit)="createTask()"
-                  class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-6 space-y-4"
+                <button
+                  type="button"
+                  (click)="aiSummaryText.set(null)"
+                  class="text-xs font-semibold text-[#6B21A8] shrink-0 cursor-pointer"
                 >
-                  <h3 class="text-base font-bold text-[#0F172A]">
-                    Create New Task
-                  </h3>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="sm:col-span-2 lg:col-span-1">
-                      <label for="task-title" class="block text-xs font-semibold text-[#475569] mb-1">
-                        Title
-                      </label>
-                      <input
-                        id="task-title"
-                        type="text"
-                        formControlName="title"
-                        placeholder="Complete Module 11 lab"
-                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                      />
-                    </div>
-
-                    <div>
-                      <label for="task-priority" class="block text-xs font-semibold text-[#475569] mb-1">
-                        Priority
-                      </label>
-                      <select
-                        id="task-priority"
-                        formControlName="priority"
-                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                      >
-                        <option value="Low">Low</option>
-                        <option value="Medium">Medium</option>
-                        <option value="High">High</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label for="task-due-date" class="block text-xs font-semibold text-[#475569] mb-1">
-                        Due Date (optional)
-                      </label>
-                      <input
-                        id="task-due-date"
-                        type="date"
-                        formControlName="dueDate"
-                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                      />
-                    </div>
-
-                    <div>
-                      <label for="task-assignee" class="block text-xs font-semibold text-[#475569] mb-1">
-                        Assign To
-                      </label>
-                      <select
-                        id="task-assignee"
-                        formControlName="assignedTo"
-                        class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                      >
-                        @for (user of users(); track user.id) {
-                          <option [value]="user.username">{{ user.username }} ({{ user.role }})</option>
-                        }
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label for="task-description" class="block text-xs font-semibold text-[#475569] mb-1">
-                      Description (optional)
-                    </label>
-                    <textarea
-                      id="task-description"
-                      rows="3"
-                      formControlName="description"
-                      placeholder="Add task details..."
-                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                    ></textarea>
-                  </div>
-
-                  @if (taskFormError()) {
-                    <p class="text-xs font-medium text-red-700">{{ taskFormError() }}</p>
-                  }
-
-                  <div class="flex items-center gap-2.5">
-                    <button
-                      type="submit"
-                      class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-4 py-2 transition cursor-pointer"
-                    >
-                      Create Task
-                    </button>
-                    <button
-                      type="button"
-                      (click)="cancelCreateTask()"
-                      class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-4 py-2 transition cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              }
-
-              <!-- Filter Bar -->
-              <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-1">
-                <div class="w-full lg:w-64">
-                  <input
-                    type="text"
-                    [value]="taskSearch()"
-                    (input)="taskSearch.set($any($event.target).value)"
-                    placeholder="Search tasks..."
-                    aria-label="Search tasks"
-                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                  />
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <!-- Quick Status Pills -->
-                  <div class="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
-                    @for (pill of statusPills; track pill) {
-                      <button
-                        type="button"
-                        (click)="taskStatusFilter.set(pill)"
-                        [class]="'px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ' + (taskStatusFilter() === pill ? 'bg-white text-[#6B21A8] shadow-2xs font-semibold' : 'text-[#475569]')"
-                      >
-                        {{ pill }}
-                      </button>
-                    }
-                  </div>
-
-                  <!-- Priority Dropdown -->
-                  <select
-                    aria-label="Filter by priority"
-                    [value]="taskPriorityFilter()"
-                    (change)="taskPriorityFilter.set($any($event.target).value)"
-                    class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-[#475569] cursor-pointer"
-                  >
-                    <option value="All">All Priorities</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-
-                  <!-- User Dropdown -->
-                  <select
-                    aria-label="Filter by user"
-                    [value]="taskUserFilter()"
-                    (change)="taskUserFilter.set($any($event.target).value)"
-                    class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-[#475569] cursor-pointer"
-                  >
-                    <option value="All">All Users</option>
-                    @for (user of users(); track user.id) {
-                      <option [value]="user.username">{{ user.username }}</option>
-                    }
-                  </select>
-
-                  <!-- State Dropdown -->
-                  <select
-                    aria-label="Filter by state"
-                    [value]="taskStateFilter()"
-                    (change)="taskStateFilter.set($any($event.target).value)"
-                    class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-[#475569] cursor-pointer"
-                  >
-                    <option value="All States">All States</option>
-                    <option value="Active Only">Active Only</option>
-                    <option value="Disabled Only">Disabled Only</option>
-                  </select>
-                </div>
+                  Hide
+                </button>
               </div>
+            }
 
-              <!-- Tasks List or Loading / Empty State -->
-              @if (isRefreshingTasks()) {
-                <div class="py-12 flex flex-col items-center justify-center gap-3 text-sm text-[#64748B]">
-                  <span class="inline-block h-7 w-7 rounded-full border-3 border-[#E2E8F0] border-t-[#7E22CE] animate-spin"></span>
-                  <span>Loading tasks...</span>
-                </div>
-              } @else if (filteredTasks().length === 0) {
-                <div class="py-12 text-center text-sm text-[#64748B]">
-                  No tasks found. Create a new task to get started.
-                </div>
-              } @else {
-                <div class="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-xl overflow-hidden">
-                  @for (task of filteredTasks(); track task.id) {
-                    <div class="p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
-                      <div class="flex items-start gap-3 min-w-0">
-                        <input
-                          type="checkbox"
-                          [checked]="task.done"
-                          (change)="toggleTaskDone(task.id)"
-                          [aria-label]="'Mark ' + task.title + ' as done'"
-                          class="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#6B21A8] cursor-pointer"
-                        />
-                        <div class="min-w-0">
-                          <p [class]="'text-sm font-semibold truncate ' + (task.done ? 'line-through text-[#64748B]' : 'text-[#0F172A]')">
-                            {{ task.title }}
-                          </p>
-                          @if (task.description) {
-                            <p class="mt-0.5 text-xs text-[#64748B] break-words">
-                              {{ task.description }}
-                            </p>
-                          }
-                          <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                            <span [class]="'inline-flex items-center rounded-full px-2 py-0.5 font-semibold ' + (task.priority === 'High' ? 'bg-red-100 text-red-800' : task.priority === 'Medium' ? 'bg-purple-100 text-purple-800' : 'bg-[#F1F5F9] text-[#475569]')">
-                              {{ task.priority }}
-                            </span>
-                            <span>Assigned: <strong class="font-medium text-[#475569]">{{ task.assignedTo }}</strong></span>
-                            @if (task.dueDate) {
-                              <span>Due: <strong class="font-medium text-[#475569]">{{ task.dueDate }}</strong></span>
-                            }
-                          </div>
-                        </div>
-                      </div>
+            <!-- Create New Task Expandable Form -->
+            @if (showCreateTaskForm()) {
+              <form
+                [formGroup]="taskForm"
+                (ngSubmit)="createTask()"
+                class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-6 space-y-4"
+              >
+                <h3 class="text-base font-bold text-[#0F172A]">
+                  Create New Task
+                </h3>
 
-                      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                        <span [class]="'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (task.done ? 'bg-[#ECFDF5] text-[#059669]' : 'bg-purple-100 text-[#6B21A8]')">
-                          {{ task.done ? 'Done' : 'Pending' }}
-                        </span>
-                        <button
-                          type="button"
-                          (click)="toggleTaskDisabled(task.id)"
-                          class="rounded-md border border-[#E2E8F0] px-2.5 py-1 text-xs font-medium text-[#475569] transition cursor-pointer"
-                        >
-                          {{ task.disabled ? 'Enable' : 'Disable' }}
-                        </button>
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </section>
-          }
-
-          @case ('/users') {
-            <div>
-              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
-                User Management
-              </h1>
-            </div>
-
-            <section class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7 space-y-5">
-              <!-- Card Header -->
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
-                    Directory &amp; Role Controls
-                  </h2>
-                  <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-                    {{ userCounts().total }} total · {{ userCounts().admins }} Admin · {{ userCounts().disabled }} Disabled
-                  </p>
-                </div>
-
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    (click)="toggleAddUserForm()"
-                    class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-3.5 py-2 shadow-xs transition cursor-pointer"
-                  >
-                    Add User
-                  </button>
-                  <button
-                    type="button"
-                    (click)="refreshUsers()"
-                    [disabled]="isRefreshingUsers()"
-                    class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3.5 py-2 inline-flex items-center gap-1.5 transition cursor-pointer"
-                  >
-                    @if (isRefreshingUsers()) {
-                      <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-[#94A3B8] border-t-[#7E22CE] animate-spin"></span>
-                      <span>Refreshing...</span>
-                    } @else {
-                      <span>Refresh List</span>
-                    }
-                  </button>
-                </div>
-              </div>
-
-              <!-- Optional Inline Add User Panel -->
-              @if (showAddUserForm()) {
-                <form
-                  [formGroup]="addUserForm"
-                  (ngSubmit)="addUser()"
-                  class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
-                >
-                  <div>
-                    <label for="new-user-name" class="block text-xs font-semibold text-[#475569] mb-1">
-                      Username
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div class="sm:col-span-2 lg:col-span-1">
+                    <label for="task-title" class="block text-xs font-semibold text-[#475569] mb-1">
+                      Title
                     </label>
                     <input
-                      id="new-user-name"
+                      id="task-title"
                       type="text"
-                      formControlName="username"
-                      placeholder="alex"
-                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]"
+                      formControlName="title"
+                      placeholder="Complete Module 11 lab"
+                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
                     />
                   </div>
+
                   <div>
-                    <label for="new-user-email" class="block text-xs font-semibold text-[#475569] mb-1">
-                      Email
-                    </label>
-                    <input
-                      id="new-user-email"
-                      type="email"
-                      formControlName="email"
-                      placeholder="alex@example.com"
-                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]"
-                    />
-                  </div>
-                  <div>
-                    <label for="new-user-role" class="block text-xs font-semibold text-[#475569] mb-1">
-                      Role
+                    <label for="task-priority" class="block text-xs font-semibold text-[#475569] mb-1">
+                      Priority
                     </label>
                     <select
-                      id="new-user-role"
-                      formControlName="role"
-                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]"
+                      id="task-priority"
+                      formControlName="priority"
+                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
                     >
-                      <option value="User">User</option>
-                      <option value="Admin">Admin</option>
+                      <option value="Low">Low</option>
+                      <option value="Medium">Medium</option>
+                      <option value="High">High</option>
                     </select>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <button
-                      type="submit"
-                      class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-3.5 py-2 cursor-pointer"
-                    >
-                      Save User
-                    </button>
-                    <button
-                      type="button"
-                      (click)="showAddUserForm.set(false)"
-                      class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3 py-2 cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              }
 
-              <!-- Search & Filter Pills -->
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="w-full sm:w-64">
-                  <input
-                    type="text"
-                    [value]="userSearch()"
-                    (input)="userSearch.set($any($event.target).value)"
-                    placeholder="Search by name or email..."
-                    aria-label="Search by name or email"
-                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
-                  />
+                  <div>
+                    <label for="task-due-date" class="block text-xs font-semibold text-[#475569] mb-1">
+                      Due Date (optional)
+                    </label>
+                    <input
+                      id="task-due-date"
+                      type="date"
+                      formControlName="dueDate"
+                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="task-assignee" class="block text-xs font-semibold text-[#475569] mb-1">
+                      Assign To
+                    </label>
+                    <select
+                      id="task-assignee"
+                      formControlName="assignedTo"
+                      class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
+                    >
+                      @for (user of users(); track user.id) {
+                        <option [value]="user.username">{{ user.username }} ({{ user.role }})</option>
+                      }
+                    </select>
+                  </div>
                 </div>
 
-                <div class="inline-flex flex-wrap rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5 self-start sm:self-auto">
-                  @for (pill of userFilterPills; track pill) {
+                <div>
+                  <label for="task-description" class="block text-xs font-semibold text-[#475569] mb-1">
+                    Description (optional)
+                  </label>
+                  <textarea
+                    id="task-description"
+                    rows="3"
+                    formControlName="description"
+                    placeholder="Add task details..."
+                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
+                  ></textarea>
+                </div>
+
+                @if (taskFormError()) {
+                  <p class="text-xs font-medium text-red-700">{{ taskFormError() }}</p>
+                }
+
+                <div class="flex items-center gap-2.5">
+                  <button
+                    type="submit"
+                    class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-4 py-2 transition cursor-pointer"
+                  >
+                    Create Task
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cancelCreateTask()"
+                    class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-4 py-2 transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            }
+
+            <!-- Filter Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-1">
+              <div class="w-full lg:w-64">
+                <input
+                  type="text"
+                  [value]="taskSearch()"
+                  (input)="taskSearch.set($any($event.target).value)"
+                  placeholder="Search tasks..."
+                  aria-label="Search tasks"
+                  class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
+                />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Quick Status Pills -->
+                <div class="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
+                  @for (pill of statusPills; track pill) {
                     <button
                       type="button"
-                      (click)="userFilter.set(pill)"
-                      [class]="'px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ' + (userFilter() === pill ? 'bg-white text-[#6B21A8] shadow-2xs font-semibold' : 'text-[#475569]')"
+                      (click)="taskStatusFilter.set(pill)"
+                      [class]="'px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ' + (taskStatusFilter() === pill ? 'bg-white text-[#6B21A8] shadow-2xs font-semibold' : 'text-[#475569]')"
                     >
                       {{ pill }}
                     </button>
                   }
                 </div>
+
+                <!-- Priority Dropdown -->
+                <select
+                  aria-label="Filter by priority"
+                  [value]="taskPriorityFilter()"
+                  (change)="taskPriorityFilter.set($any($event.target).value)"
+                  class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-[#475569] cursor-pointer"
+                >
+                  <option value="All">All Priorities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+
+                <!-- User Dropdown -->
+                <select
+                  aria-label="Filter by user"
+                  [value]="taskUserFilter()"
+                  (change)="taskUserFilter.set($any($event.target).value)"
+                  class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-[#475569] cursor-pointer"
+                >
+                  <option value="All">All Users</option>
+                  @for (user of users(); track user.id) {
+                    <option [value]="user.username">{{ user.username }}</option>
+                  }
+                </select>
+
+                <!-- State Dropdown -->
+                <select
+                  aria-label="Filter by state"
+                  [value]="taskStateFilter()"
+                  (change)="taskStateFilter.set($any($event.target).value)"
+                  class="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-[#475569] cursor-pointer"
+                >
+                  <option value="All States">All States</option>
+                  <option value="Active Only">Active Only</option>
+                  <option value="Disabled Only">Disabled Only</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tasks List or Loading / Empty State -->
+            @if (isRefreshingTasks()) {
+              <div class="py-12 flex flex-col items-center justify-center gap-3 text-sm text-[#64748B]">
+                <span class="inline-block h-7 w-7 rounded-full border-3 border-[#E2E8F0] border-t-[#7E22CE] animate-spin"></span>
+                <span>Loading tasks...</span>
+              </div>
+            } @else if (filteredTasks().length === 0) {
+              <div class="py-12 text-center text-sm text-[#64748B]">
+                No tasks found. Create a new task to get started.
+              </div>
+            } @else {
+              <div class="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-xl overflow-hidden">
+                @for (task of filteredTasks(); track task.id) {
+                  <div class="p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <input
+                        type="checkbox"
+                        [checked]="task.done"
+                        (change)="toggleTaskDone(task.id)"
+                        [aria-label]="'Mark ' + task.title + ' as done'"
+                        class="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#6B21A8] cursor-pointer"
+                      />
+                      <div class="min-w-0">
+                        <p [class]="'text-sm font-semibold truncate ' + (task.done ? 'line-through text-[#64748B]' : 'text-[#0F172A]')">
+                          {{ task.title }}
+                        </p>
+                        @if (task.description) {
+                          <p class="mt-0.5 text-xs text-[#64748B] break-words">
+                            {{ task.description }}
+                          </p>
+                        }
+                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                          <span [class]="'inline-flex items-center rounded-full px-2 py-0.5 font-semibold ' + (task.priority === 'High' ? 'bg-red-100 text-red-800' : task.priority === 'Medium' ? 'bg-purple-100 text-purple-800' : 'bg-[#F1F5F9] text-[#475569]')">
+                            {{ task.priority }}
+                          </span>
+                          <span>Assigned: <strong class="font-medium text-[#475569]">{{ task.assignedTo }}</strong></span>
+                          @if (task.dueDate) {
+                            <span>Due: <strong class="font-medium text-[#475569]">{{ task.dueDate }}</strong></span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                      <span [class]="'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (task.done ? 'bg-[#ECFDF5] text-[#059669]' : 'bg-purple-100 text-[#6B21A8]')">
+                        {{ task.done ? 'Done' : 'Pending' }}
+                      </span>
+                      <button
+                        type="button"
+                        (click)="toggleTaskDisabled(task.id)"
+                        class="rounded-md border border-[#E2E8F0] px-2.5 py-1 text-xs font-medium text-[#475569] transition cursor-pointer"
+                      >
+                        {{ task.disabled ? 'Enable' : 'Disable' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        @case ('/users') {
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
+              User Management
+            </h1>
+          </div>
+
+          <section class="bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7 space-y-5">
+            <!-- Card Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
+                  Directory &amp; Role Controls
+                </h2>
+                <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
+                  {{ userCounts().total }} total · {{ userCounts().admins }} Admin · {{ userCounts().disabled }} Disabled
+                </p>
               </div>
 
-              <!-- Users Table -->
-              @if (filteredUsers().length === 0) {
-                <div class="py-12 text-center text-sm text-[#64748B]">
-                  No users match your current filter.
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  (click)="toggleAddUserForm()"
+                  class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-3.5 py-2 shadow-xs transition cursor-pointer"
+                >
+                  Add User
+                </button>
+                <button
+                  type="button"
+                  (click)="refreshUsers()"
+                  [disabled]="isRefreshingUsers()"
+                  class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3.5 py-2 inline-flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  @if (isRefreshingUsers()) {
+                    <span class="inline-block h-3-5 w-3-5 rounded-full border-2 border-[#94A3B8] border-t-[#7E22CE] animate-spin"></span>
+                    <span>Refreshing...</span>
+                  } @else {
+                    <span>Refresh List</span>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Add User Panel -->
+            @if (showAddUserForm()) {
+              <form
+                [formGroup]="addUserForm"
+                (ngSubmit)="addUser()"
+                class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+              >
+                <div>
+                  <label for="new-user-name" class="block text-xs font-semibold text-[#475569] mb-1">
+                    Username
+                  </label>
+                  <input
+                    id="new-user-name"
+                    type="text"
+                    formControlName="username"
+                    placeholder="alex"
+                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]"
+                  />
                 </div>
-              } @else {
-                <div class="overflow-x-auto border border-[#E2E8F0] rounded-xl">
-                  <table class="min-w-full divide-y divide-[#E2E8F0] text-left text-sm">
-                    <thead class="bg-[#F1F5F9] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                      <tr>
-                        <th class="px-4 py-3">ID</th>
-                        <th class="px-4 py-3">User</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Role</th>
-                        <th class="px-4 py-3">Joined</th>
-                        <th class="px-4 py-3">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#E2E8F0] bg-white">
-                      @for (user of filteredUsers(); track user.id) {
-                        <tr class="transition">
-                          <td class="px-4 py-3.5 text-[#64748B] font-medium whitespace-nowrap">
-                            #{{ user.id }}
-                          </td>
-                          <td class="px-4 py-3.5 whitespace-nowrap">
-                            <div class="font-semibold text-[#0F172A]">
-                              {{ user.username }}
-                              @if (user.email === sessionUser().email) {
-                                <span class="font-normal text-[#64748B]">(You)</span>
-                              }
-                            </div>
-                            <div class="text-xs text-[#64748B]">{{ user.email }}</div>
-                          </td>
-                          <td class="px-4 py-3.5 whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5 text-xs font-medium">
-                              @if (user.verified) {
-                                <span class="inline-flex items-center rounded-full bg-purple-100 text-[#6B21A8] px-2 py-0.5 font-semibold">Verified</span>
-                              }
-                              <span [class]="user.disabled ? 'inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 font-semibold' : 'inline-flex items-center rounded-full bg-[#ECFDF5] text-[#059669] px-2 py-0.5 font-semibold'">
-                                {{ user.disabled ? 'Disabled' : 'Active' }}
-                              </span>
-                            </div>
-                          </td>
-                          <td class="px-4 py-3.5 whitespace-nowrap">
-                            <select
-                              aria-label="User role"
-                              [value]="user.role"
-                              (change)="updateUserRole(user.id, $any($event.target).value)"
-                              class="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] cursor-pointer"
-                            >
-                              <option value="Admin">Admin</option>
-                              <option value="User">User</option>
-                            </select>
-                          </td>
-                          <td class="px-4 py-3.5 text-[#475569] text-xs sm:text-sm whitespace-nowrap">
-                            {{ user.joined }}
-                          </td>
-                          <td class="px-4 py-3.5 whitespace-nowrap text-xs">
-                            @if (user.protectedAccount) {
-                              <span class="text-[#64748B] font-medium">Protected</span>
-                            } @else {
-                              <button
-                                type="button"
-                                (click)="toggleUserDisabled(user.id)"
-                                class="text-[#881337] font-semibold cursor-pointer"
-                              >
-                                {{ user.disabled ? 'Enable' : 'Disable' }}
-                              </button>
+                <div>
+                  <label for="new-user-email" class="block text-xs font-semibold text-[#475569] mb-1">
+                    Email
+                  </label>
+                  <input
+                    id="new-user-email"
+                    type="email"
+                    formControlName="email"
+                    placeholder="alex@example.com"
+                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]"
+                  />
+                </div>
+                <div>
+                  <label for="new-user-role" class="block text-xs font-semibold text-[#475569] mb-1">
+                    Role
+                  </label>
+                  <select
+                    id="new-user-role"
+                    formControlName="role"
+                    class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A]"
+                  >
+                    <option value="User">User</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-3.5 py-2 cursor-pointer"
+                  >
+                    Save User
+                  </button>
+                  <button
+                    type="button"
+                    (click)="showAddUserForm.set(false)"
+                    class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-3 py-2 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            }
+
+            <!-- Search & Filter Pills -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="w-full sm:w-64">
+                <input
+                  type="text"
+                  [value]="userSearch()"
+                  (input)="userSearch.set($any($event.target).value)"
+                  placeholder="Search by name or email..."
+                  aria-label="Search by name or email"
+                  class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A]"
+                />
+              </div>
+
+              <div class="inline-flex flex-wrap rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5 self-start sm:self-auto">
+                @for (pill of userFilterPills; track pill) {
+                  <button
+                    type="button"
+                    (click)="userFilter.set(pill)"
+                    [class]="'px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ' + (userFilter() === pill ? 'bg-white text-[#6B21A8] shadow-2xs font-semibold' : 'text-[#475569]')"
+                  >
+                    {{ pill }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Users Table -->
+            @if (filteredUsers().length === 0) {
+              <div class="py-12 text-center text-sm text-[#64748B]">
+                No users match your current filter.
+              </div>
+            } @else {
+              <div class="overflow-x-auto border border-[#E2E8F0] rounded-xl">
+                <table class="min-w-full divide-y divide-[#E2E8F0] text-left text-sm">
+                  <thead class="bg-[#F1F5F9] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    <tr>
+                      <th class="px-4 py-3">ID</th>
+                      <th class="px-4 py-3">User</th>
+                      <th class="px-4 py-3">Status</th>
+                      <th class="px-4 py-3">Role</th>
+                      <th class="px-4 py-3">Joined</th>
+                      <th class="px-4 py-3">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#E2E8F0] bg-white">
+                    @for (user of filteredUsers(); track user.id) {
+                      <tr class="transition">
+                        <td class="px-4 py-3.5 text-[#64748B] font-medium whitespace-nowrap">
+                          #{{ user.id }}
+                        </td>
+                        <td class="px-4 py-3.5 whitespace-nowrap">
+                          <div class="font-semibold text-[#0F172A]">
+                            {{ user.username }}
+                            @if (user.email === currentUser().email) {
+                              <span class="font-normal text-[#64748B]">(You)</span>
                             }
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            </section>
-          }
+                          </div>
+                          <div class="text-xs text-[#64748B]">{{ user.email }}</div>
+                        </td>
+                        <td class="px-4 py-3.5 whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5 text-xs font-medium">
+                            @if (user.verified) {
+                              <span class="inline-flex items-center rounded-full bg-purple-100 text-[#6B21A8] px-2 py-0.5 font-semibold">Verified</span>
+                            }
+                            <span [class]="user.disabled ? 'inline-flex items-center rounded-full bg-red-100 text-red-800 px-2 py-0.5 font-semibold' : 'inline-flex items-center rounded-full bg-[#ECFDF5] text-[#059669] px-2 py-0.5 font-semibold'">
+                              {{ user.disabled ? 'Disabled' : 'Active' }}
+                            </span>
+                          </div>
+                        </td>
+                        <td class="px-4 py-3.5 whitespace-nowrap">
+                          <select
+                            aria-label="User role"
+                            [value]="user.role"
+                            (change)="updateUserRole(user.id, $any($event.target).value)"
+                            class="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] cursor-pointer"
+                          >
+                            <option value="Admin">Admin</option>
+                            <option value="User">User</option>
+                          </select>
+                        </td>
+                        <td class="px-4 py-3.5 text-[#475569] text-xs sm:text-sm whitespace-nowrap">
+                          {{ user.joined }}
+                        </td>
+                        <td class="px-4 py-3.5 whitespace-nowrap text-xs">
+                          @if (user.protectedAccount) {
+                            <span class="text-[#64748B] font-medium">Protected</span>
+                          } @else {
+                            <button
+                              type="button"
+                              (click)="toggleUserDisabled(user.id)"
+                              class="text-[#881337] font-semibold cursor-pointer"
+                            >
+                              {{ user.disabled ? 'Enable' : 'Disable' }}
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
 
-          @default {
-            <section class="welcome-card bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
-              <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
-                Welcome to Your Dashboard
-              </h2>
-              <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-                Dashboard overview of your account details.
-              </p>
+        @default {
+          <section class="welcome-card bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
+            <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
+              Welcome to Your Dashboard
+            </h2>
+            <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
+              Dashboard overview of your account details.
+            </p>
 
+            @if (currentUser(); as user) {
               <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                   <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Name</p>
-                  <p class="mt-1.5 text-base font-bold text-[#0F172A] truncate">{{ sessionUser().name }}</p>
+                  <p class="mt-1.5 text-base font-bold text-[#0F172A] truncate">{{ user.name }}</p>
                 </div>
 
                 <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                   <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Email</p>
-                  <p class="mt-1.5 text-base font-bold text-[#0F172A] truncate">{{ sessionUser().email }}</p>
+                  <p class="mt-1.5 text-base font-bold text-[#0F172A] truncate">{{ user.email }}</p>
                 </div>
 
                 <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                  <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Age</p>
-                  <p class="mt-1.5 text-base font-bold text-[#0F172A]">{{ sessionUser().age }}</p>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Account Created</p>
+                  <p class="mt-1.5 text-base font-bold text-[#0F172A]">{{ user.createdAt | date:'medium' }}</p>
                 </div>
 
                 <div class="rounded-xl border border-[#E2E8F0] bg-[#FDF2F8] p-4">
                   <p class="text-xs font-semibold uppercase tracking-wider text-[#881337]">Role</p>
-                  <p class="mt-1.5 text-base font-bold text-[#6B21A8]">{{ sessionUser().role }}</p>
+                  <p class="mt-1.5 text-base font-bold text-[#6B21A8]">{{ user.role }}</p>
                 </div>
               </div>
+            }
 
-              <div class="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div class="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                (click)="setTab('/tasks')"
+                class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-4 py-2 shadow-xs transition cursor-pointer"
+              >
+                Open Tasks
+              </button>
+              <button
+                type="button"
+                (click)="verifySession()"
+                [disabled]="isVerifyingSession()"
+                class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-4 py-2 inline-flex items-center gap-2 transition cursor-pointer"
+              >
+                @if (isVerifyingSession()) {
+                  <span class="inline-block h-3-5 w-3-5 rounded-full border-2 border-[#94A3B8] border-t-[#7E22CE] animate-spin"></span>
+                  <span>Verifying...</span>
+                } @else {
+                  <span>Verify Session (/api/auth/me)</span>
+                }
+              </button>
+              <button
+                type="button"
+                (click)="setTab('/users')"
+                class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-4 py-2 transition cursor-pointer"
+              >
+                Manage Users
+              </button>
+            </div>
+
+            @if (sessionVerificationMessage()) {
+              <div class="mt-4 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-2.5 text-xs sm:text-sm text-[#059669] flex items-center justify-between gap-2">
+                <span>✓ {{ sessionVerificationMessage() }}</span>
                 <button
                   type="button"
-                  (click)="navigateTo('/tasks')"
-                  class="rounded-lg brand-crimson-violet text-white text-xs sm:text-sm font-semibold px-4 py-2 shadow-xs transition cursor-pointer"
+                  (click)="sessionVerificationMessage.set(null)"
+                  class="text-[#059669] font-semibold cursor-pointer"
                 >
-                  Open Tasks
-                </button>
-                <button
-                  type="button"
-                  (click)="verifySession()"
-                  [disabled]="isVerifyingSession()"
-                  class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-4 py-2 inline-flex items-center gap-2 transition cursor-pointer"
-                >
-                  @if (isVerifyingSession()) {
-                    <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-[#94A3B8] border-t-[#7E22CE] animate-spin"></span>
-                    <span>Verifying...</span>
-                  } @else {
-                    <span>Verify Session (/api/auth/me)</span>
-                  }
-                </button>
-                <button
-                  type="button"
-                  (click)="navigateTo('/users')"
-                  class="rounded-lg border border-[#CBD5E1] bg-white text-[#475569] text-xs sm:text-sm font-medium px-4 py-2 transition cursor-pointer"
-                >
-                  Manage Users
+                  Close
                 </button>
               </div>
+            }
+          </section>
 
-              @if (sessionVerificationMessage()) {
-                <div class="mt-4 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-2.5 text-xs sm:text-sm text-[#059669] flex items-center justify-between gap-2">
-                  <span>✓ {{ sessionVerificationMessage() }}</span>
-                  <button
-                    type="button"
-                    (click)="sessionVerificationMessage.set(null)"
-                    class="text-[#059669] font-semibold cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
-              }
-            </section>
-
-            <!-- Authentication Status Checklist Card -->
-            <section class="info-card bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
-              <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] mb-4">
-                Your Authentication Status
-              </h2>
-              <ul class="space-y-2.5 text-sm text-[#475569]">
-                <li class="flex items-center gap-2.5">
-                  <span class="text-[#059669] font-bold">✓</span>
-                  <span>JWT Token stored in reactive Signal memory</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <span class="text-[#059669] font-bold">✓</span>
-                  <span>Email verified</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <span class="text-[#059669] font-bold">✓</span>
-                  <span>Protected routes enforced by Auth &amp; Admin Guards</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <span class="text-[#059669] font-bold">✓</span>
-                  <span>Automatic Bearer token attachment via Interceptor</span>
-                </li>
-              </ul>
-            </section>
-          }
+          <!-- Authentication Status Checklist Card -->
+          <section class="info-card bg-white rounded-xl border border-[#E2E8F0] shadow-xs p-5 sm:p-7">
+            <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] mb-4">
+              Your Authentication Status
+            </h2>
+            <ul class="space-y-2.5 text-sm text-[#475569]">
+              <li class="flex items-center gap-2.5">
+                <span class="text-[#059669] font-bold">✓</span>
+                <span>JWT Token stored securely</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-[#059669] font-bold">✓</span>
+                <span>Email verified</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-[#059669] font-bold">✓</span>
+                <span>Protected routes working</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="text-[#059669] font-bold">✓</span>
+                <span>Automatic token attachment</span>
+              </li>
+            </ul>
+          </section>
         }
-      </main>
-    </div>
+      }
+    </main>
   </div>
-}
+</div>
